@@ -109,7 +109,7 @@ if uploaded_file is not None:
             fake_result["mean_energy_db"],
             fake_result["cutoff_freq_hz"],
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
     # 2. High-Freq M/S
     if is_stereo and hf_result is not None:
@@ -130,10 +130,10 @@ if uploaded_file is not None:
                 hf_result["mid_mean"],
                 hf_result["side_mean"],
             )
-            st.plotly_chart(fig_energy, use_container_width=True)
+            st.plotly_chart(fig_energy, width="stretch")
 
             fig_ms = plot_ms_comparison(mid, side, sr)
-            st.plotly_chart(fig_ms, use_container_width=True)
+            st.plotly_chart(fig_ms, width="stretch")
 
     # 3. Transient Alignment
     if is_stereo and transient_result is not None:
@@ -152,7 +152,7 @@ if uploaded_file is not None:
                 st.metric("Ratio", f"{transient_result['ratio']:.0%}")
 
             fig = plot_transient_markers(transient_result["timestamps"], audio["duration"])
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
 
     # 4. Spectral Holes
     with st.expander("Spectral Hole Detection", expanded=True):
@@ -172,7 +172,7 @@ if uploaded_file is not None:
             holes_result["hop_length"],
             holes_result["holes"],
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
     # 5. Dynamics
     with st.expander("Dynamics Analysis", expanded=True):
@@ -194,4 +194,4 @@ if uploaded_file is not None:
                 dynamics_result["loudness_values"],
                 dynamics_result["times"],
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
