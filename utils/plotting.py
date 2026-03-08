@@ -3,6 +3,21 @@ import librosa
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
+# Max pixels for heatmaps to keep Plotly message size manageable
+_MAX_TIME_BINS = 800
+_MAX_FREQ_BINS = 512
+
+
+def _downsample_spectrogram(S_db, freqs, times):
+    """Downsample spectrogram matrix to fit within size limits."""
+    freq_step = max(1, S_db.shape[0] // _MAX_FREQ_BINS)
+    time_step = max(1, S_db.shape[1] // _MAX_TIME_BINS)
+    return (
+        S_db[::freq_step, ::time_step],
+        freqs[::freq_step],
+        times[::time_step],
+    )
+
 
 def plot_spectrogram(samples, sr, title="Spectrogram"):
     """Plot a full spectrogram with dB color scale."""
@@ -15,6 +30,8 @@ def plot_spectrogram(samples, sr, title="Spectrogram"):
     S_db = librosa.amplitude_to_db(S, ref=np.max(S))
     freqs = librosa.fft_frequencies(sr=sr, n_fft=4096)
     times = librosa.frames_to_time(np.arange(S_db.shape[1]), sr=sr, hop_length=1024)
+
+    S_db, freqs, times = _downsample_spectrogram(S_db, freqs, times)
 
     fig = go.Figure(data=go.Heatmap(
         z=S_db,
@@ -49,18 +66,21 @@ def plot_ms_comparison(mid, side, sr):
     freqs = librosa.fft_frequencies(sr=sr, n_fft=n_fft)
     times = librosa.frames_to_time(np.arange(S_mid.shape[1]), sr=sr, hop_length=hop_length)
 
+    S_mid, freqs_d, times_d = _downsample_spectrogram(S_mid, freqs, times)
+    S_side, _, _ = _downsample_spectrogram(S_side, freqs, times)
+
     fig = make_subplots(rows=2, cols=1, subplot_titles=("Mid Channel", "Side Channel"),
                         shared_xaxes=True, vertical_spacing=0.08)
 
     fig.add_trace(go.Heatmap(
-        z=S_mid, x=times, y=freqs,
+        z=S_mid, x=times_d, y=freqs_d,
         colorscale="Viridis", zmin=-80, zmax=0,
         colorbar=dict(title="dB", x=1.02, len=0.45, y=0.78),
         showscale=True,
     ), row=1, col=1)
 
     fig.add_trace(go.Heatmap(
-        z=S_side, x=times, y=freqs,
+        z=S_side, x=times_d, y=freqs_d,
         colorscale="Viridis", zmin=-80, zmax=0,
         colorbar=dict(title="dB", x=1.02, len=0.45, y=0.22),
         showscale=True,
@@ -156,6 +176,8 @@ def plot_spectral_holes_map(S_db, freqs, sr, hop_length, holes):
     """Plot spectrogram with hole bounding boxes overlaid."""
     times = librosa.frames_to_time(np.arange(S_db.shape[1]), sr=sr, hop_length=hop_length)
 
+    S_db, freqs, times = _downsample_spectrogram(S_db, freqs, times)
+
     fig = go.Figure(data=go.Heatmap(
         z=S_db, x=times, y=freqs,
         colorscale="Viridis", zmin=-80, zmax=0,
@@ -191,7 +213,7 @@ def plot_loudness_timeline(loudness_values, times):
     """Plot short-term loudness over time."""
     fig = go.Figure()
     fig.add_trace(go.Scatter(
-        x=times[:len(loudness_values)], y=loudness_values,
+        x=times, y=loudness_values,
         mode="lines", name="Short-term loudness",
         line=dict(color="#1f77b4"),
     ))
