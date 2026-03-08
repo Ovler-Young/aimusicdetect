@@ -116,6 +116,12 @@ if uploaded_file is not None:
         with st.expander("High-Frequency Mid/Side Analysis", expanded=True):
             if hf_result["is_suspect"]:
                 st.warning(hf_result["verdict"])
+                st.caption(
+                    "Note: If the backing track (BGM) was sourced from a lossy format (e.g. MP3) "
+                    "while vocals are lossless, the Side channel may lack high-frequency content "
+                    "due to the BGM's lossy compression — not because the track is AI-generated. "
+                    "Cross-check with the Fake Lossless result above."
+                )
             else:
                 st.success(hf_result["verdict"])
 
